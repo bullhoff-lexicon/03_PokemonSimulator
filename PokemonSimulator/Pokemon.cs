@@ -3,7 +3,7 @@ using PokemonSimulator.Helpers;
 namespace PokemonSimulator;
 
 internal abstract class Pokemon {
-	static Random rnd = new Random();
+	public static Random rnd = new Random();
 	public virtual string? Name { get; set; }
 	public virtual int Level { get; set; } = 1;
 	public virtual ElementType Type { get; set; }
@@ -31,9 +31,10 @@ internal abstract class Pokemon {
 		Attacks[ans - 1].Use(Level);
 	}
 
-	public virtual void RaiseLevel() {
+	public virtual Pokemon RaiseLevel() {
 		Level++;
 		Console.WriteLine($"Leveled up to {Level}!");
+		return this;
 	}
 
 	public virtual void Speak() {

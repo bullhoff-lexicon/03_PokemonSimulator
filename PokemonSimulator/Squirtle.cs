@@ -1,25 +1,51 @@
 namespace PokemonSimulator;
 
-internal class Squirtle : WaterPokemon, IEvolvable {
+internal class Squirtle : FirePokemon, IEvolvable {
 	public Squirtle(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Squirtle";
+	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
 
-	public int Evolution { get; set; } = 0;
-	public string[] Evolutions { get; set; } = { "Squirtle", "Wartortle", "Blastoise" };
-	public override string? Name { get { return Evolutions[Evolution]; } }
-
-	public void Evolve() {
-		if (Evolution + 1 >= Evolutions.Length) { Console.WriteLine($"{Name} cant evolve more."); return; }
-		Level += 10;
-		Console.WriteLine($"{Evolutions[Evolution]} is evolving... Now it is {Evolutions[Evolution + 1]} and it's level {Level}");
-		Evolution++;
+	public Pokemon Evolve() {
+		Pokemon newInst = new Wartortle(Attacks);
+		newInst.Level = Level + 10;
+		Console.WriteLine($"{Name} is evolving... Now it is {newInst.Name} and it's level {newInst.Level}");
+		return newInst;
 	}
 
 	private int _evolveAtLevel = 16;
-	public override void RaiseLevel() {
+	public override Pokemon RaiseLevel() {
 		Level++;
 		Console.WriteLine($"Leveled up to {Level}!");
-		if (Evolution < Evolutions.Length - 1 && Level % _evolveAtLevel == 0) Evolve();
+		if (Level % _evolveAtLevel == 0) return Evolve();
+		return this;
 	}
 
+}
+
+internal class Wartortle : GrassPokemon, IEvolvable {
+	public Wartortle(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Wartortle";
+	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
+
+	public Pokemon Evolve() {
+		Pokemon newInst = new Blastoise(Attacks);
+		newInst.Level = Level + 10;
+		Console.WriteLine($"{Name} is evolving... Now it is {newInst.Name} and it's level {newInst.Level}");
+		return newInst;
+	}
+
+	private int _evolveAtLevel = 16;
+	public override Pokemon RaiseLevel() {
+		Level++;
+		Console.WriteLine($"Leveled up to {Level}!");
+		if (Level % _evolveAtLevel == 0) return Evolve();
+		return this;
+	}
+
+}
+
+internal sealed class Blastoise : GrassPokemon {
+	public Blastoise(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Blastoise";
 	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
 }

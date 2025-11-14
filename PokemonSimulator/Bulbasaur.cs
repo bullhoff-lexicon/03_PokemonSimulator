@@ -2,24 +2,51 @@ namespace PokemonSimulator;
 
 internal class Bulbasaur : GrassPokemon, IEvolvable {
 	public Bulbasaur(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Bulbasaur";
+	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
 
-	public int Evolution { get; set; } = 0;
-	public string[] Evolutions { get; set; } = { "Bulbasaur", "Ivysaur", "Venusaur" };
-	public override string? Name { get { return Evolutions[Evolution]; } }
-
-	public void Evolve() {
-		if (Evolution + 1 >= Evolutions.Length) { Console.WriteLine($"{Name} cant evolve more."); return; }
-		Level += 10;
-		Console.WriteLine($"{Evolutions[Evolution]} is evolving... Now it is {Evolutions[Evolution + 1]} and it's level {Level}");
-		Evolution++;
+	public Pokemon Evolve() {
+		Pokemon newInst = new Ivysaur(Attacks);
+		newInst.Level = Level + 10;
+		Console.WriteLine($"{Name} is evolving... Now it is {newInst.Name} and it's level {newInst.Level}");
+		return newInst;
 	}
 
 	private int _evolveAtLevel = 16;
-	public override void RaiseLevel() {
+	public override Pokemon RaiseLevel() {
 		Level++;
 		Console.WriteLine($"Leveled up to {Level}!");
-		if (Evolution < Evolutions.Length - 1 && Level % _evolveAtLevel == 0) Evolve();
+		if (Level % _evolveAtLevel == 0) return Evolve();
+		return this;
 	}
 
+}
+
+internal class Ivysaur : GrassPokemon, IEvolvable {
+	public Ivysaur(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Ivysaur";
+	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
+
+	public Pokemon Evolve() {
+		Pokemon newInst = new Venusaur(Attacks);
+		newInst.Level = Level + 10;
+		Console.WriteLine($"{Name} is evolving... Now it is {newInst.Name} and it's level {newInst.Level}");
+		return newInst;
+	}
+
+	private int _evolveAtLevel = 16;
+	public override Pokemon RaiseLevel() {
+		Level++;
+		Console.WriteLine($"Leveled up to {Level}!");
+		if (Level % _evolveAtLevel == 0) return Evolve();
+		return this;
+	}
+
+}
+
+internal sealed class Venusaur : GrassPokemon {
+	public Venusaur(List<Attack> attacks) : base(attacks) { }
+	public override string? Name { get; set; } = "Venusaur";
 	public override void Speak() { Console.WriteLine($"{Name} says: {Name}!"); }
 }
+

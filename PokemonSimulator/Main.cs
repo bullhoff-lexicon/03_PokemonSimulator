@@ -4,26 +4,29 @@ namespace PokemonSimulator;
 
 public enum ElementType { Fire, Water, Grass };
 
+internal struct AttackList {
+	public static Attack flamethrower = new Attack("Flamethrower", ElementType.Fire, 12);
+	public static Attack ember = new Attack("Ember", ElementType.Fire, 6);
+	public static Attack ember2 = new LegendaryAttack(ember);
+
+	public static Attack water1 = new Attack("Water gun", ElementType.Water, 6);
+	public static Attack water2 = new Attack("Aqua Jet", ElementType.Water, 40);
+	public static Attack water3 = new Attack("Aqua Jet2", ElementType.Water, 40);
+	public static Attack water4 = new LegendaryAttack(water3);
+
+	public static Attack grass1 = new Attack("Grass attack", ElementType.Grass, 1);
+	public static Attack grass2 = new Attack("Grassing", ElementType.Grass, 6);
+	public static Attack grass3 = new LegendaryAttack(grass2);
+}
 
 internal class Main {
-	static Attack flamethrower = new Attack("Flamethrower", ElementType.Fire, 12);
-	static Attack ember = new Attack("Ember", ElementType.Fire, 6);
-	static Attack ember2 = new LegendaryAttack(ember);
-
-	static Attack water1 = new Attack("Water gun", ElementType.Water, 6);
-	static Attack water2 = new Attack("Aqua Jet", ElementType.Water, 40);
-	static Attack water3 = new Attack("Aqua Jet2", ElementType.Water, 40);
-	static LegendaryAttack water4 = new LegendaryAttack(water3);
-
-	static Attack grass1 = new Attack("Grass attack", ElementType.Grass, 1);
-	static Attack grass2 = new Attack("Grassing", ElementType.Grass, 6);
-	static LegendaryAttack grass3 = new LegendaryAttack(grass2);
 
 	List<Pokemon> pokemons = new List<Pokemon>{
-		new Charmander(new List<Attack> { flamethrower, ember,ember2, }),
-		new Squirtle(new List<Attack> { water1, water2, water3,water4, }),
-		new Bulbasaur(new List<Attack> { grass1, grass2, grass3, }),
-		new Magmar(new List<Attack> { flamethrower, ember,grass1, }),
+		new Charmander(new List<Attack> { AttackList.flamethrower, AttackList.ember, AttackList.ember2, }),
+		new Squirtle(new List<Attack> { AttackList.water1, AttackList.water2, AttackList.water3, AttackList.water4, }),
+		new Bulbasaur(new List<Attack> { AttackList.grass1, AttackList.grass2, AttackList.grass3, }),
+		new Magmar(new List<Attack> { AttackList.flamethrower, AttackList.ember, AttackList.grass1, }),
+		new Eevee(new List<Attack> { AttackList.water1, AttackList.grass1, AttackList.flamethrower, AttackList.ember2, }),
 	};
 
 	public void Run() {
@@ -55,7 +58,7 @@ internal class Main {
 					for (int i = 0; i < pokemons.Count; i++) Console.WriteLine($"{i + 1}. {pokemons[i].Name}");
 					Console.WriteLine("0. Return to main menu");
 					var ans = Util.PromptValidInt($"{Style.PromptInstruction} Pick pokemon: {Style.Reset}", 0, pokemons.Count, new Dictionary<char, int> { { 'q', 0 }, });
-					if (ans > 0) ActionMenu(pokemons[ans - 1]);
+					if (ans > 0) ActionMenu(ans - 1);
 					break;
 				}
 				case 5:
@@ -92,15 +95,17 @@ internal class Main {
 		for (int i = 0; i < pokemons.Count; i++) {
 			var pokemon = pokemons[i];
 			Console.WriteLine($"{Style.TitlePokemon} {pokemon.Name} {Style.Reset}");
-			pokemon.RaiseLevel();
+			pokemon = pokemon.RaiseLevel();
 			pokemon.Speak();
 			if (allAttacks) for (int j = 0; j < pokemon.Attacks.Count; j++) { pokemon.Attacks[j].Use(pokemon.Level); }
 			else pokemon.Attack();
-			if (pokemon is IEvolvable evolvablePokemon) {
-				evolvablePokemon.Evolve();
-				while (evolvablePokemon.Evolutions.Length > 2 && evolvablePokemon.Evolution < 2) pokemon.RaiseLevel();
+			if (pokemon is IEvolvable evolvablePokemon) pokemon = evolvablePokemon.Evolve();
+			if (pokemon is IEvolvable) {
+				string? name = pokemon.Name;
+				while (name != null && name != pokemon.Name) pokemon = pokemon.RaiseLevel();
 			}
 			pokemon.Speak();
+			pokemons[i] = pokemon;
 		}
 	}
 
@@ -110,28 +115,32 @@ internal class Main {
 			"2. Squirtle",
 			"3. Bulbasaur",
 			"4. Magmar",
-			"5. InvalidPokemon",
+			"5. Eevee",
+			"6. InvalidPokemon",
 			"0. Return to main menu",
 		}, 0, 5, new Dictionary<char, int> { { 'q', 0 }, });
 		switch (ans) {
-			case 1: pokemons.Add(new Charmander(new List<Attack> { flamethrower, ember, })); break;
-			case 2: pokemons.Add(new Squirtle(new List<Attack> { water1, water2, water3, })); break;
-			case 3: pokemons.Add(new Bulbasaur(new List<Attack> { grass1, grass2, })); break;
-			case 4: pokemons.Add(new Magmar(new List<Attack> { flamethrower, ember, })); break;
-			case 5: pokemons.Add(new InvalidPokemon(new List<Attack> { flamethrower, ember, })); break;
+			case 1: pokemons.Add(new Charmander(new List<Attack> { AttackList.flamethrower, AttackList.ember, AttackList.ember2, })); break;
+			case 2: pokemons.Add(new Squirtle(new List<Attack> { AttackList.water1, AttackList.water2, AttackList.water3, AttackList.water4, })); break;
+			case 3: pokemons.Add(new Bulbasaur(new List<Attack> { AttackList.grass1, AttackList.grass2, AttackList.grass3, })); break;
+			case 4: pokemons.Add(new Magmar(new List<Attack> { AttackList.flamethrower, AttackList.ember, AttackList.grass1, })); break;
+			case 5: pokemons.Add(new Eevee(new List<Attack> { AttackList.water1, AttackList.grass1, AttackList.flamethrower, AttackList.ember2, })); break;
+			case 6: pokemons.Add(new InvalidPokemon(new List<Attack> { AttackList.flamethrower, AttackList.ember, })); break;
 			default: break;
 		}
 	}
 
-	void ActionMenu(Pokemon pokemon) {
-		Dictionary<string, Action> actionMap = new Dictionary<string, Action>{
-			{ "Attack", ()=> pokemon.Attack() },
-			{ "RandomAttack", ()=> pokemon.RandomAttack() },
-			{ "RaiseLevel", ()=> pokemon.RaiseLevel() },
-			{ "PrintAttacks", ()=> PrintAttacks(pokemon) },
-		};
-		if (pokemon is IEvolvable evolvablePokemon) actionMap.Add("Evolve", () => { evolvablePokemon.Evolve(); });
+	void ActionMenu(int index) {
 		while (true) {
+			Pokemon pokemon = pokemons[index];
+			Dictionary<string, Action> actionMap = new Dictionary<string, Action>{
+				{ "Attack", ()=> pokemon.Attack() },
+				{ "RandomAttack", ()=> pokemon.RandomAttack() },
+				{ "RaiseLevel", ()=> pokemons[index]=pokemon.RaiseLevel() },
+				{ "PrintAttacks", ()=> PrintAttacks(pokemon) },
+			};
+			if (pokemon is IEvolvable evolvablePokemon) actionMap.Add("Evolve", () => { pokemons[index] = evolvablePokemon.Evolve(); });
+
 			Console.WriteLine();
 			PrintPokemon(pokemon);
 			int i = 0;
