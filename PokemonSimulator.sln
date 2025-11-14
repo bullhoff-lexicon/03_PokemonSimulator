@@ -1,0 +1,12 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PokemonSimulator", "PokemonSimulator\PokemonSimulator.csproj", "{235B7A20-B446-4A2D-B304-AC1A11DCAE62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PokemonSimulator.Helpers", "PokemonSimulator.Helpers\PokemonSimulator.Helpers.csproj", "{E9AC6B5C-FB2F-47FF-90E2-18B91216CFA6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+EndGlobal
